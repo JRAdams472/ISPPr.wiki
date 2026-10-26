@@ -79,7 +79,13 @@ The editor is a paged WYSIWYG canvas over the stored HTML:
   orientation, margins, and header/footer strips with `[page #]`/`[total]`
   tokens (Chromium `pageNumber`/`totalPages`). The canvas mirrors the
   layout; `defaults.page` owns the real PDF layout.
+- **Print-ready output** — the page-setup toggle writes
+  `defaults.print.enabled`; generated PDFs then run through Ghostscript
+  (CMYK conversion, font embedding, PDF/X OutputIntent). The preview
+  stays RGB — the flag only applies to generated downloads.
 - **Preview** tab — renders the draft through the engine's preview
   endpoint; **Create/Save** makes v1 or publishes the next version.
 
 ![Page setup panel and Insert menu](images/page-setup.png)
+
+![Print-ready toggle in the page-setup panel](images/mpe57-print-toggle.png)

@@ -10,6 +10,7 @@ Every setting is env-driven; `.env.example` documents the lot. The groupings:
 |---|---|
 | Core | `DATABASE_URL`, `PORT` (8090), `GOTENBERG_URL` / `GOTENBERG_ENDPOINTS`, `CORS_ORIGIN`, `NEXT_PUBLIC_API_URL` |
 | Rendering | `RENDER_TIMEOUT_SECONDS` (30) |
+| Print post-processing | `PRINT_GS_PATH` (gs), `PRINT_ICC_PROFILE`, `PRINT_PDFX` (true), `PRINT_TIMEOUT_MS` (20000) — see below |
 | Storage | `STORAGE_BACKEND` (`s3`/`local`), `STORAGE_LOCAL_DIR`, `S3_ENDPOINT`, `S3_PUBLIC_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_URL_TTL_MINUTES` (15), `SINGLE_DOC_SKIP_ZIP` |
 | Webhooks | `WEBHOOK_SECRET`, `WEBHOOK_MAX_ATTEMPTS` (5) |
 | Limits | `MAX_DOCS_PER_PACKAGE` (25→API; hard cap 50), `MAX_BODY_BYTES` (4 MiB), `RATE_LIMIT_RPS` (20/s, burst 2×), `JOB_TIMEOUT_SECONDS` (120) |
@@ -17,6 +18,24 @@ Every setting is env-driven; `.env.example` documents the lot. The groupings:
 | Telemetry | `OTEL_SERVICE_NAME`, `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_LOGS_ENDPOINT` — see [Observability](Observability) |
 
 Non-positive rate-limit/job-timeout values disable the guard (tests rely on zero-config).
+
+### Print-ready post-processing (Ghostscript)
+
+Documents whose resolved `defaults.print.enabled` — or per-document
+`print_ready` override — is true are piped through `gs` after Gotenberg:
+RGB→CMYK under an output ICC profile, forced font embedding, and a
+PDF/X-style `/OutputIntent` for gang/rip workflows. RGB documents pay
+nothing; preview always renders RGB.
+
+- `PRINT_GS_PATH` — gs binary; ships in the api image (empty disables post-processing entirely)
+- `PRINT_ICC_PROFILE` — output profile; a bare name resolves under gs's
+  iccprofiles dirs (`default_cmyk.icc` is bundled), or an absolute path
+  to a dropped-in SWOP/GRACoL `.icc` (`icc/` in the repo)
+- `PRINT_PDFX` — stamp the OutputIntent when a profile resolves (default true)
+- `PRINT_TIMEOUT_MS` — per-document gs deadline (default 20000)
+
+gs failures are permanent generation failures — the request surfaces the
+gs error rather than shipping an unprocessed PDF.
 
 ## Limits & error contract
 
