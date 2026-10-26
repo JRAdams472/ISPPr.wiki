@@ -35,6 +35,17 @@ From a customer's workspace (**Clients → client → customer**), *New override
 - **Preview** — paste sample JSON matching the template's payload contract, hit **Render preview**, and a real PDF appears in the iframe. Preview goes through the same resolve→bind→Gotenberg path as production, in-memory and never persisted.
 - **Create/Save** — upserts the variant row. Saved overrides list on the customer workspace with an "overlay summary" (`css · N toggle(s)`) and updated stamp.
 
+## The master editor
+
+Masters themselves get a paged WYSIWYG designer under **Templates** (see
+[Admin-Portal → Templates](Admin-Portal#templates--the-visual-editor)):
+merge-field chips, conditional regions (`{{#if}}`), data-bound tables
+(`{{#each}}` + `<thead>` repeat headers), page/sheet breaks, branding
+slots, and a page-setup panel (size/orientation/margins + header/footer
+HTML with page-number tokens) — all saving through `defaults` + `html` on
+the master row. Page blocks on variants override the master's `page`
+field-wise.
+
 ## Binding surface
 
 Templates are Handlebars-compatible (raymond). The frozen helper set includes `currency`, `title`, `desc`, conditionals, and `{{#each}}`/`{{#if}}` — see `docs/rendering.md` for the full list. Helpers registered on the engine shadow payload fields of the same name — avoid payload keys like `title` that collide with the helper names (the demo template uses `doc_title` for exactly this reason).

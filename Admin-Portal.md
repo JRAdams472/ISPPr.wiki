@@ -50,4 +50,36 @@ Failed requests show the error inline in place of the waterfall (no `NaN` placeh
 
 ## What's *not* in the portal
 
-- **Templates** and **Usage** nav items are placeholder pages today — template masters are managed through the [admin API](https://github.com/JRAdams472/ISPPr/blob/main/docs/management-api.md) and the per-customer editor; aggregate usage lands on each client's workspace card. The placeholder copy marks them as coming.
+- **Templates** — the visual template designer (see below).
+- **Usage** is still a placeholder page; aggregate usage lands on each client's workspace card.
+
+## Templates — the visual editor
+
+**Templates** lists a client's template masters rolled up to the latest
+version; *New template* opens the designer, and a row opens the editor
+for that master (publishes the next version on save).
+
+![Templates list](images/templates-list.png)
+
+The editor is a paged WYSIWYG canvas over the stored HTML:
+
+![Template editor — merge chips, conditional region, data table, page break](images/template-editor.png)
+
+- **Merge fields** `{{path}}` render as atomic chips; the picker flattens
+  the sample-data JSON into insertable paths.
+- **Print constructs** lift into visual nodes: conditional regions
+  (`{{#if}}` → labelled frame), data-bound tables (`{{#each}}` in a
+  tbody), page/new-sheet breaks (`break-before`). Everything the canvas
+  can't represent (`{{else}}`, nested blocks, partials, triple-stash)
+  pins the editor to source mode with a warning rather than being
+  mangled.
+- **Insert menu** — merge field, branding slot (`{{branding.key}}`),
+  conditional region, data table, page break, new sheet.
+- **Page setup** tab — paper size (A0–A8, ANSI A–E, Letter/Legal/Tabloid/Ledger),
+  orientation, margins, and header/footer strips with `[page #]`/`[total]`
+  tokens (Chromium `pageNumber`/`totalPages`). The canvas mirrors the
+  layout; `defaults.page` owns the real PDF layout.
+- **Preview** tab — renders the draft through the engine's preview
+  endpoint; **Create/Save** makes v1 or publishes the next version.
+
+![Page setup panel and Insert menu](images/page-setup.png)
